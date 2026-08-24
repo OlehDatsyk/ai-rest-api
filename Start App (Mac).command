@@ -24,9 +24,9 @@ cd "$(dirname "$0")"
 # user can read the error message.
 trap 'echo ""; echo "=========================================================="; echo " The window will stay open so you can read any messages above."; echo " Press Enter to close this window."; echo "=========================================================="; read' EXIT
 
-echo "=========================================================="
-echo " ai-rest-api - Startup Script"
-echo "=========================================================="
+echo "========================================================="
+echo " ai-rest-api - Startup Script (Was made by Oleh Datsyk)"
+echo "========================================================="
 echo ""
 
 # ----------------------------------------------------------------

@@ -26,7 +26,7 @@ FastAPI was chosen over alternatives (Flask, Django REST Framework) for several 
 ## REST API Principles Applied
 
 - **Resource-oriented URLs**: `/chat`, `/translate`, `/summarize`, `/email`,
-  `/code/explain`, `/prompt/improve`, etc. — each endpoint represents a
+  `/code/explain`, `/prompt/improve`, etc. - each endpoint represents a
   distinct capability/resource.
 - **HTTP methods carry meaning**: `GET` for read-only/idempotent operations
   (`/health`, `/version`), `POST` for operations that create a result or
@@ -49,13 +49,13 @@ FastAPI was chosen over alternatives (Flask, Django REST Framework) for several 
 Client
   │
   ▼
-Routers        (routers/*.py)      — HTTP concerns: paths, methods, status codes, docs
+Routers        (routers/*.py)      - HTTP concerns: paths, methods, status codes, docs
   │
   ▼
-Services       (services/*.py)     — business logic, orchestration, prompt construction
+Services       (services/*.py)     - business logic, orchestration, prompt construction
   │
   ▼
-AIService / DatabaseService        — external integrations: OpenAI API, SQLAlchemy
+AIService / DatabaseService        - external integrations: OpenAI API, SQLAlchemy
 ```
 
 - **Routers** are intentionally thin. They parse/validate the request
@@ -63,8 +63,8 @@ AIService / DatabaseService        — external integrations: OpenAI API, SQLAlc
   contain no business logic.
 - **Services** contain all business logic: how a prompt is constructed,
   how conversation history is assembled, how AI output is transformed
-  into a response schema. Services are framework-agnostic — they don't
-  know about `Request`/`Response` objects — which makes them independently
+  into a response schema. Services are framework-agnostic - they don't
+  know about `Request`/`Response` objects - which makes them independently
   unit-testable.
 - **AIService** is the single integration point with OpenAI. Every other
   service depends on it rather than importing the OpenAI SDK directly,
@@ -94,14 +94,14 @@ OpenAI API.
 
 Middleware is layered (outermost first, per `main.py`):
 
-1. **CORSMiddleware** — controls which origins may call the API from a browser.
-2. **RateLimitMiddleware** — a per-IP sliding-window limiter that returns
+1. **CORSMiddleware** - controls which origins may call the API from a browser.
+2. **RateLimitMiddleware** - a per-IP sliding-window limiter that returns
    `429 Too Many Requests` once a client exceeds its quota.
-3. **RequestLoggingMiddleware** — logs every request/response pair with
+3. **RequestLoggingMiddleware** - logs every request/response pair with
    execution time, assigns a `X-Request-ID`, and persists a usage record.
-4. **AuthContextMiddleware** — annotates the request with whether
+4. **AuthContextMiddleware** - annotates the request with whether
    credentials were presented, for observability (does not itself block
-   requests — actual enforcement is the `get_current_client` dependency).
+   requests - actual enforcement is the `get_current_client` dependency).
 
 ## Pydantic & Validation
 
@@ -113,7 +113,7 @@ Every request body and response body is a Pydantic v2 model (see
   express business rules declaratively.
 - `response_model=` on every route guarantees the API never returns a
   shape that doesn't match its documented contract.
-- The same models power OpenAPI schema generation — one source of truth.
+- The same models power OpenAPI schema generation - one source of truth.
 
 ## Authentication
 

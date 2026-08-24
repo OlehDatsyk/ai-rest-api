@@ -1,61 +1,57 @@
-# Environment
-.env
-.env.local
-.env.*.local
-
-# Python
+# ---- Python ----
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
 .Python
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
+.eggs/
 
-# Virtual environments
+# ---- Virtual Environments ----
 venv/
+.venv/
 env/
 ENV/
-.venv/
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
+# ---- Environment Variables ----
+.env
+.env.local
+*.env.backup
 
-# Database
-*.db
-*.sqlite3
-ai_rest_api.db
-
-# Logs
+# ---- Logs ----
 logs/
 *.log
 
-# IDE
-.vscode/
-!.vscode/settings.json.example
-.idea/
-*.swp
-*.swo
+# ---- SQLite Database ----
+*.db
+*.sqlite
+*.sqlite3
 
-# OS
+# ---- Uploaded Documents ----
+uploads/
+!uploads/.gitkeep
+
+# ---- Vector Database Data ----
+chroma_data/
+qdrant_data/
+*.index
+
+# ---- OS Files ----
 .DS_Store
 Thumbs.db
 
-# Alembic
-# (versions/ is tracked; only local scratch files ignored)
+# ---- IDE ----
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+
+# ---- Testing ----
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- Distribution / packaging ----
+*.egg
