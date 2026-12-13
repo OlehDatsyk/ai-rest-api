@@ -1,5 +1,9 @@
 # ai-rest-api
 
+> **Live demo:** [ai-rest-api-vppm.onrender.com](https://ai-rest-api-vppm.onrender.com) · **Repository:** [OlehDatsyk/ai-rest-api](https://github.com/OlehDatsyk/ai-rest-api)
+>
+> Hosted on Render's free plan, so the first visit after a quiet spell can take up to a minute while the service wakes up.
+
 A production-quality **AI REST API** built with **FastAPI**, exposing chat,
 translation, summarization, email generation, code assistance, and prompt
 engineering endpoints powered by the **OpenAI Responses API**.
