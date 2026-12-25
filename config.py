@@ -8,11 +8,19 @@ file in local development, or real environment variables in production).
 No secrets are ever hardcoded in source code.
 """
 
+import secrets
+import warnings
 from functools import lru_cache
 from typing import List, Optional
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# Publicly known values (code default, .env.example) that must never sign tokens.
+_PLACEHOLDER_JWT_SECRETS = frozenset(
+    {"", "change-me-in-production", "change-this-to-a-long-random-secret"}
+)
 
 
 class Settings(BaseSettings):
@@ -57,7 +65,7 @@ class Settings(BaseSettings):
     # Authentication settings
     # ------------------------------------------------------------------
     API_KEY: str = Field(default="")
-    JWT_SECRET_KEY: str = Field(default="change-me-in-production")
+    JWT_SECRET_KEY: str = Field(default="change-me-in-production", validate_default=True)
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_MINUTES: int = 60
 
@@ -82,6 +90,28 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     LOG_LEVEL: str = "INFO"
     LOG_FILE: str = "logs/app.log"
+
+    @field_validator("JWT_SECRET_KEY")
+    @classmethod
+    def replace_placeholder_jwt_secret(cls, value: str) -> str:
+        """Never sign tokens with a publicly known placeholder secret.
+
+        The default value and the .env.example placeholder are in this
+        public repository, so anyone could forge a valid bearer token for
+        a deployment that never set JWT_SECRET_KEY. In that case a random
+        per-process secret is used instead: tokens stop surviving restarts,
+        but they can't be forged.
+        """
+        if value.strip() in _PLACEHOLDER_JWT_SECRETS:
+            warnings.warn(
+                "JWT_SECRET_KEY is not set (or is a placeholder); using a random "
+                "per-process secret. Set a long random JWT_SECRET_KEY so tokens "
+                "survive restarts.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            return secrets.token_urlsafe(48)
+        return value
 
     @field_validator("CORS_ORIGINS")
     @classmethod
