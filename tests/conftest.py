@@ -23,7 +23,7 @@ from dependencies import get_ai_service
 from main import app
 
 settings.API_KEY = "test-api-key"
-settings.JWT_SECRET_KEY = "test-secret"
+settings.JWT_SECRET_KEY = "test-secret-at-least-32-bytes-long!!"  # RFC 7518: >= 32 bytes for HS256
 
 TEST_DATABASE_URL = "sqlite:///:memory:"
 # Every new connection to "sqlite:///:memory:" opens a separate, empty
