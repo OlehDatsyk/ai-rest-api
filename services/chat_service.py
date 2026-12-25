@@ -6,11 +6,11 @@ and delegates text generation to AIService, using prior turns as
 conversation context.
 """
 
-from datetime import datetime
 from typing import AsyncGenerator
 
 from sqlalchemy.orm import Session
 
+from models import utc_now
 from schemas import ChatRequest, ChatResponse
 from services.ai_service import AIService
 from services.database_service import DatabaseService
@@ -61,7 +61,7 @@ class ChatService:
             reply=result["text"],
             model=result["model"],
             usage=result.get("usage"),
-            created_at=datetime.utcnow(),
+            created_at=utc_now(),
         )
 
     async def chat_stream(

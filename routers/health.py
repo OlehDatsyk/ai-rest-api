@@ -7,14 +7,13 @@ Public, unauthenticated endpoints:
     GET /version   - build/version metadata
 """
 
-from datetime import datetime
-
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from config import settings
 from database import get_db
+from models import utc_now
 from schemas import HealthResponse, RootResponse, VersionResponse
 
 router = APIRouter(tags=["System"])
@@ -40,7 +39,7 @@ async def health_check(db: Session = Depends(get_db)) -> HealthResponse:
 
     return HealthResponse(
         status="ok" if db_status == "ok" else "degraded",
-        timestamp=datetime.utcnow(),
+        timestamp=utc_now(),
         environment=settings.ENVIRONMENT,
         database=db_status,
     )
