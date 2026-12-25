@@ -11,7 +11,7 @@ Tables:
 """
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -23,6 +23,16 @@ def generate_uuid() -> str:
     return str(uuid.uuid4())
 
 
+def utc_now() -> datetime:
+    """Current UTC time as a naive datetime.
+
+    Replaces the deprecated datetime.utcnow(). The value stays naive
+    because the DateTime columns are timezone-naive and existing rows hold
+    naive UTC, so stored values and API output keep the same format.
+    """
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
 class Conversation(Base):
     """Represents a single conversation thread (a sequence of chat turns)."""
 
@@ -30,9 +40,9 @@ class Conversation(Base):
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=generate_uuid)
     title: Mapped[str] = mapped_column(String(255), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(
-        DateTime, default=datetime.utcnow, onupdate=datetime.utcnow
+        DateTime, default=utc_now, onupdate=utc_now
     )
 
     messages: Mapped[list["Message"]] = relationship(
@@ -51,7 +61,7 @@ class Message(Base):
     )
     role: Mapped[str] = mapped_column(String(20), nullable=False)  # user | assistant | system
     content: Mapped[str] = mapped_column(Text, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
     conversation: Mapped["Conversation"] = relationship("Conversation", back_populates="messages")
 
@@ -68,4 +78,4 @@ class ApiUsageLog(Base):
     execution_time_ms: Mapped[float] = mapped_column(Float, nullable=False)
     client_host: Mapped[str] = mapped_column(String(64), nullable=True)
     request_id: Mapped[str] = mapped_column(String(36), nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)

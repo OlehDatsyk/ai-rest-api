@@ -80,7 +80,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             f"{'.'.join(str(loc) for loc in e['loc'])}: {e['msg']}" for e in errors
         )
         return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=_error_payload("VALIDATION_ERROR", readable or "Invalid request payload"),
         )
 
