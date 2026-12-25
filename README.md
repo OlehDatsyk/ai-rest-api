@@ -1,5 +1,7 @@
 # ai-rest-api
 
+[![CI](https://github.com/OlehDatsyk/ai-rest-api/actions/workflows/ci.yml/badge.svg)](https://github.com/OlehDatsyk/ai-rest-api/actions/workflows/ci.yml)
+
 > **Live demo:** [ai-rest-api-vppm.onrender.com](https://ai-rest-api-vppm.onrender.com) · **Repository:** [OlehDatsyk/ai-rest-api](https://github.com/OlehDatsyk/ai-rest-api)
 >
 > Hosted on Render's free plan, so the first visit after a quiet spell can take up to a minute while the service wakes up.
@@ -498,7 +500,8 @@ Once the server is running:
 ## Testing
 
 The test suite uses an in-memory SQLite database and mocks the AI service,
-so it runs fast and requires no OpenAI API key or network access.
+so it runs fast and requires no OpenAI API key or network access. GitHub
+Actions runs it on every push and pull request to `main`.
 
 ```bash
 # Run the full test suite
