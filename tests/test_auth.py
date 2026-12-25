@@ -37,3 +37,25 @@ def test_chat_with_valid_bearer_token(client):
         "/chat", json={"message": "Hello"}, headers={"Authorization": f"Bearer {token}"}
     )
     assert response.status_code == 200
+
+
+def test_verify_api_key_matches_exactly(monkeypatch):
+    from auth import verify_api_key
+    from config import settings
+
+    monkeypatch.setattr(settings, "API_KEY", "test-api-key")
+    assert verify_api_key("test-api-key") is True
+    assert verify_api_key("test-api-ke") is False
+    assert verify_api_key("test-api-key ") is False
+    assert verify_api_key("") is False
+    assert verify_api_key(None) is False
+    assert verify_api_key("tëst-api-key") is False  # non-ASCII input doesn't raise
+
+
+def test_verify_api_key_rejects_everything_when_unset(monkeypatch):
+    from auth import verify_api_key
+    from config import settings
+
+    monkeypatch.setattr(settings, "API_KEY", "")
+    assert verify_api_key("") is False
+    assert verify_api_key("anything") is False

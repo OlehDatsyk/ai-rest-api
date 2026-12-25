@@ -22,6 +22,8 @@ _PLACEHOLDER_JWT_SECRETS = frozenset(
     {"", "change-me-in-production", "change-this-to-a-long-random-secret"}
 )
 
+_PLACEHOLDER_API_KEYS = frozenset({"change-this-to-a-strong-random-value"})
+
 
 class Settings(BaseSettings):
     """
@@ -64,7 +66,7 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     # Authentication settings
     # ------------------------------------------------------------------
-    API_KEY: str = Field(default="")
+    API_KEY: str = Field(default="", validate_default=True)
     JWT_SECRET_KEY: str = Field(default="change-me-in-production", validate_default=True)
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRATION_MINUTES: int = 60
@@ -90,6 +92,24 @@ class Settings(BaseSettings):
     # ------------------------------------------------------------------
     LOG_LEVEL: str = "INFO"
     LOG_FILE: str = "logs/app.log"
+
+    @field_validator("API_KEY")
+    @classmethod
+    def disable_placeholder_api_key(cls, value: str) -> str:
+        """Treat the public .env.example placeholder as "no API key configured".
+
+        Otherwise copying .env.example unchanged would make the API accept a
+        key that anyone can read in this repository.
+        """
+        if value.strip() in _PLACEHOLDER_API_KEYS:
+            warnings.warn(
+                "API_KEY is the .env.example placeholder; API-key authentication "
+                "is disabled until a real key is set.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
+            return ""
+        return value
 
     @field_validator("JWT_SECRET_KEY")
     @classmethod

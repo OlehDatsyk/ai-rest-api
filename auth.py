@@ -12,6 +12,7 @@ spec, but the encode/decode utilities are provided here and exercised in
 tests; a minimal helper `create_access_token` is exposed for reuse.
 """
 
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -60,7 +61,11 @@ def verify_api_key(provided_key: Optional[str]) -> bool:
     if not settings.API_KEY:
         # If no API key is configured, API key auth is effectively disabled.
         return False
-    return provided_key is not None and provided_key == settings.API_KEY
+    if provided_key is None:
+        return False
+    # Constant-time comparison, so response timing doesn't leak how much of
+    # a guessed key matched.
+    return secrets.compare_digest(provided_key.encode("utf-8"), settings.API_KEY.encode("utf-8"))
 
 
 async def require_auth(
