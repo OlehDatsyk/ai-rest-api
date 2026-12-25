@@ -35,3 +35,20 @@ def test_configured_jwt_secret_is_kept():
     with warnings.catch_warnings():
         warnings.simplefilter("error", RuntimeWarning)
         assert Settings(_env_file=None, JWT_SECRET_KEY=secret).JWT_SECRET_KEY == secret
+
+
+def test_placeholder_api_key_disables_api_key_auth():
+    with pytest.warns(RuntimeWarning, match="API_KEY"):
+        settings = Settings(_env_file=None, API_KEY="change-this-to-a-strong-random-value")
+    assert settings.API_KEY == ""
+
+
+def test_configured_api_key_is_kept():
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        settings = Settings(
+            _env_file=None,
+            API_KEY="k-real-key",
+            JWT_SECRET_KEY="a-real-secret-that-is-long-enough-for-hs256",
+        )
+    assert settings.API_KEY == "k-real-key"
