@@ -15,6 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 from config import settings
 from database import Base, get_db
@@ -25,7 +26,15 @@ settings.API_KEY = "test-api-key"
 settings.JWT_SECRET_KEY = "test-secret"
 
 TEST_DATABASE_URL = "sqlite:///:memory:"
-engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+# Every new connection to "sqlite:///:memory:" opens a separate, empty
+# database. StaticPool hands out one shared connection, so the tables
+# created by setup_database are visible to the requests the TestClient
+# serves from its worker thread.
+engine = create_engine(
+    TEST_DATABASE_URL,
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
